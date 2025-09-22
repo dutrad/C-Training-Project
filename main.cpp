@@ -12,7 +12,7 @@ int main()
     cv::VideoCapture cap;
     int deviceID = 0;
     int apiID = cv::CAP_ANY;
-    cap.open("rtsp://192.168.1.248:8554/stream", apiID);
+    cap.open("rtsp://172.31.16.1:8554/webcam.h264");
     if (!cap.isOpened()) {
         std::cerr << "ERROR! Unable to open camera\n";
         return -1;
@@ -29,7 +29,7 @@ int main()
         }
         cv::cvtColor(frame, frame, cv::COLOR_RGB2GRAY);
 
-        cv::imwrite("Live-" + std::to_string(frameCount++) + ".jpg", frame);
+        cv::imshow("Live", frame);
         if (cv::waitKey(5) >= 0)
             break;
     }

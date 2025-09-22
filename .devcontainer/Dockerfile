@@ -22,7 +22,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     llvm \
     cmake \
     net-tools \
-    ffmpeg
+    x11-apps
 
 # Activate color prompt
 RUN sed -i 's/#force_color_prompt=yes/force_color_prompt=yes/' ~/.bashrc
