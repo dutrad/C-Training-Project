@@ -1,5 +1,14 @@
 # ESCS-CPPTraining project
 
+## Environment
+
+This project is run on a WSL environment. Clone it directly inside the Linux subsystem.
+
+Install the required dependencies with the following command:
+
+```
+sudo apt install -y cmake build-essential libopencv-dev gstreamer1.0-*
+```
 
 ## Setup Camera Stream
 
@@ -16,4 +25,26 @@ It will be responsible for opening the camera and sending this stream for MediaM
 
 ## Start Camera Stream
 
-Go to the MediaMTX folder and run the executable. Then, run the [open_cam](open_cam.bat) batch file to start the FFMPEG with the correct configurations.
+In a WSL command line, run the following comman and save the ip address displayed:
+```bash
+ip route list default | awk '{print $3}'
+```
+
+Our application will connect to this address to grab the frames sent by the RTSP server. Update the ip in the [main file](main.cpp) if needed.
+
+The following instructions should be executed in the Windows environment.
+
+Go to the MediaMTX folder and run the executable.
+
+Then, replace the `ip` tag in the command below to start the FFMPEG application:
+
+```bash
+./ffmpeg -f dshow -i video="HP HD Camera" -framerate 30 -video_size 640x480 -f rtsp -rtsp_transport udp rtsp://<ip>:8554/webcam.h264
+```
+
+Other cameras can be found by running:
+```bash
+./ffmpeg -list_devices true -f dshow -i dummy
+```
+
+A more extensive explanation is available at https://gist.github.com/edjdavid/513cbee3f9a10cd06e9e49e8bdfa0f96
