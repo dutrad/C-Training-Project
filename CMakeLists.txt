@@ -9,3 +9,7 @@ add_executable(${PROJECT_NAME} main.cpp)
 find_package( OpenCV REQUIRED )
 include_directories( ${OpenCV_INCLUDE_DIRS} )
 target_link_libraries( ${PROJECT_NAME} ${OpenCV_LIBS} )
+
+add_subdirectory(lib)
+
+target_link_libraries( ${PROJECT_NAME} ProcessLib )
