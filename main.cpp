@@ -5,6 +5,8 @@
 #include <iostream>
 #include <stdio.h>
 
+#include "GaussianBlur.h"
+
 int main()
 {
     int frameCount = 0;
@@ -18,7 +20,7 @@ int main()
 
     std::shared_ptr<IProcessFrame> procFramePtr;
     /* Create an instance of your implementation of IProcessFrame */
-    //procFramePtr = std::make_shared<>();
+    procFramePtr = std::make_shared<GaussianBlur>();
  
     std::cout << "Start grabbing" << std::endl
         << "Press any key to terminate" << std::endl;

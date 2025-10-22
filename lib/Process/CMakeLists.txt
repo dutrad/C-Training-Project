@@ -3,7 +3,7 @@ project(ProcessLib LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 
 add_library(${PROJECT_NAME}
-    ## Add here your source file (.cpp)
+    GaussianBlur.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
