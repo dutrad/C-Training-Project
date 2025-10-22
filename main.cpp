@@ -6,6 +6,7 @@
 #include <stdio.h>
 
 #include "GaussianBlur.h"
+#include "FaceDetection.h"
 
 int main()
 {
@@ -20,7 +21,7 @@ int main()
 
     std::shared_ptr<IProcessFrame> procFramePtr;
     /* Create an instance of your implementation of IProcessFrame */
-    procFramePtr = std::make_shared<GaussianBlur>();
+    procFramePtr = std::make_shared<FaceDetection>();
  
     std::cout << "Start grabbing" << std::endl
         << "Press any key to terminate" << std::endl;

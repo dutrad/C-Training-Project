@@ -1,3 +1,5 @@
+#pragma once
+
 #include "IProcessFrame.h"
 
 class GaussianBlur : public IProcessFrame

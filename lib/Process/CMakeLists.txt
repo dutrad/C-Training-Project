@@ -3,6 +3,7 @@ project(ProcessLib LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 
 add_library(${PROJECT_NAME}
+    FaceDetection.cpp
     GaussianBlur.cpp
 )
 
