@@ -12,4 +12,4 @@ target_link_libraries( ${PROJECT_NAME} ${OpenCV_LIBS} )
 
 add_subdirectory(lib)
 
-target_link_libraries( ${PROJECT_NAME} ProcessLib )
+target_link_libraries( ${PROJECT_NAME} ProcessLib ExportLib)
