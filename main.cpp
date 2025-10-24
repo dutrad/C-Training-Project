@@ -8,13 +8,14 @@
 
 #include "GaussianBlur.h"
 #include "FaceDetection.h"
+#include "ShowFrame.h"
 
 int main()
 {
     int frameCount = 0;
     cv::Mat frame;
     cv::VideoCapture cap;
-    cap.open("rtsp://172.31.16.1:8554/webcam.h264");
+    cap.open("rtsp://192.168.224.1:8554/webcam.h264");
     if (!cap.isOpened()) {
         std::cerr << "ERROR! Unable to open camera\n";
         return -1;
@@ -24,7 +25,10 @@ int main()
     std::vector<std::shared_ptr<IProcessFrame>> processors;
     processors.push_back(std::make_shared<FaceDetection>());
     processors.push_back(std::make_shared<GaussianBlur>());
- 
+
+    std::shared_ptr<IExportFrame> exportFramePtr;
+    exportFramePtr = std::make_shared<ShowFrame>();
+
     std::cout << "Start grabbing" << std::endl
         << "Press any key to terminate" << std::endl;
     while(true) {
@@ -38,7 +42,7 @@ int main()
             processor->process(frame);
         }
 
-        cv::imshow("Live", frame);
+        exportFramePtr->exportFrame(frame);
         if (cv::waitKey(5) >= 0)
             break;
     }
