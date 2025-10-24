@@ -1,7 +1,5 @@
 #include <opencv2/core.hpp>
 #include <opencv2/videoio.hpp>
-#include <opencv2/highgui.hpp>
-#include <opencv2/imgproc.hpp>
 #include <iostream>
 #include <stdio.h>
 #include <vector>
@@ -9,25 +7,31 @@
 #include "GaussianBlur.h"
 #include "FaceDetection.h"
 #include "ShowFrame.h"
+#include "SaveVideo.h"
 
 int main()
 {
     int frameCount = 0;
     cv::Mat frame;
     cv::VideoCapture cap;
-    cap.open("rtsp://192.168.224.1:8554/webcam.h264");
+    cap.open("rtsp://172.31.16.1:8554/webcam.h264");
     if (!cap.isOpened()) {
         std::cerr << "ERROR! Unable to open camera\n";
         return -1;
     }
 
     /* Create an instance of your implementation of IProcessFrame */
-    std::vector<std::shared_ptr<IProcessFrame>> processors;
-    processors.push_back(std::make_shared<FaceDetection>());
-    processors.push_back(std::make_shared<GaussianBlur>());
+    std::vector<std::shared_ptr<IProcessFrame>> procVec;
+    procVec.push_back(std::make_shared<FaceDetection>());
+    procVec.push_back(std::make_shared<GaussianBlur>());
 
-    std::shared_ptr<IExportFrame> exportFramePtr;
-    exportFramePtr = std::make_shared<ShowFrame>();
+    /* Create an instance of your implementation of IExportFrame */
+    std::vector<std::shared_ptr<IExportFrame>> exportVec;
+    auto frameSize = cv::Size((int)cap.get(cv::CAP_PROP_FRAME_WIDTH),
+                              (int)cap.get(cv::CAP_PROP_FRAME_HEIGHT));
+    int fps = (int)cap.get(cv::CAP_PROP_FPS);
+    exportVec.push_back(std::make_shared<SaveVideo>(frameSize, 10, "output.avi"));
+    exportVec.push_back(std::make_shared<ShowFrame>());
 
     std::cout << "Start grabbing" << std::endl
         << "Press any key to terminate" << std::endl;
@@ -38,11 +42,18 @@ int main()
             std::cerr << "ERROR! blank frame grabbed\n";
             break;
         }
-        for (auto& processor : processors) {
+
+        // Apply all processing steps
+        for (auto& processor : procVec) {
             processor->process(frame);
         }
 
-        exportFramePtr->exportFrame(frame);
+        // Export the processed frame
+        for (auto& exporter : exportVec) {
+            exporter->exportFrame(frame);
+        }
+
+        // Exit on any key press
         if (cv::waitKey(5) >= 0)
             break;
     }
