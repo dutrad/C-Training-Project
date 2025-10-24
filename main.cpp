@@ -4,6 +4,7 @@
 #include <opencv2/imgproc.hpp>
 #include <iostream>
 #include <stdio.h>
+#include <vector>
 
 #include "GaussianBlur.h"
 #include "FaceDetection.h"
@@ -19,9 +20,10 @@ int main()
         return -1;
     }
 
-    std::shared_ptr<IProcessFrame> procFramePtr;
     /* Create an instance of your implementation of IProcessFrame */
-    procFramePtr = std::make_shared<FaceDetection>();
+    std::vector<std::shared_ptr<IProcessFrame>> processors;
+    processors.push_back(std::make_shared<FaceDetection>());
+    processors.push_back(std::make_shared<GaussianBlur>());
  
     std::cout << "Start grabbing" << std::endl
         << "Press any key to terminate" << std::endl;
@@ -32,7 +34,9 @@ int main()
             std::cerr << "ERROR! blank frame grabbed\n";
             break;
         }
-        procFramePtr->process(frame);
+        for (auto& processor : processors) {
+            processor->process(frame);
+        }
 
         cv::imshow("Live", frame);
         if (cv::waitKey(5) >= 0)
