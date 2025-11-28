@@ -4,5 +4,5 @@
 
 class ShowFrame : public IExportFrame {
 public:
-    virtual void exportFrame(cv::Mat& frame) override;
+    virtual bool exportFrame(cv::Mat& frame) override;
 };

@@ -5,7 +5,7 @@
 class SaveVideo : public IExportFrame {
 public:
     SaveVideo(cv::Size frameSize, int fps, const std::string& filename);
-    virtual void exportFrame(cv::Mat& frame) override;
+    virtual bool exportFrame(cv::Mat& frame) override;
 private:
     cv::VideoWriter _videoWriter;
 };

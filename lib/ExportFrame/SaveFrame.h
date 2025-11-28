@@ -6,7 +6,7 @@
 class SaveFrame : public IExportFrame {
 public:
     SaveFrame(const std::string& directory = "frames", const std::string& prefix = "frame_", const std::string& extension = ".jpg");
-    virtual void exportFrame(cv::Mat& frame) override;
+    virtual bool exportFrame(cv::Mat& frame) override;
     
     // Get the number of frames saved so far
     int getFrameCount() const;
@@ -19,5 +19,5 @@ private:
 
     void ensureDirectoryExists();
     
-    std::string generateFilename() const;
+    inline std::string generateFilename() const;
 };

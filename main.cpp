@@ -25,8 +25,13 @@ void exportFrames(std::vector<std::shared_ptr<IExportFrame>> &exportVec) {
             cv::Mat frame = frameQueue.front();
             frameQueue.pop();
             
+            bool exitRequested = false;
             for (auto& exporter : exportVec) {
-                exporter->exportFrame(frame);
+                exitRequested |= exporter->exportFrame(frame);
+            }
+
+            if (exitRequested) {
+                exitFlag.store(true);
             }
         }
     }
@@ -61,7 +66,7 @@ int main()
 
     std::cout << "Start grabbing" << std::endl
         << "Press any key to terminate" << std::endl;
-    while(true) {
+    while(exitFlag.load() == false) {
         cap.read(frame);
 
         if (frame.empty()) {
@@ -76,10 +81,6 @@ int main()
 
         std::lock_guard<std::mutex> lock(queueMutex);
         frameQueue.push(frame);
-
-        // Exit on any key press
-        if (cv::waitKey(5) >= 0)
-            break;
     }
 
     exitFlag.store(true);

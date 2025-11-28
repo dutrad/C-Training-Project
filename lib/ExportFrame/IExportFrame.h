@@ -6,5 +6,5 @@ class IExportFrame
 {
 public:
     virtual ~IExportFrame() = default;
-    virtual void exportFrame(cv::Mat& frame) = 0;
+    virtual bool exportFrame(cv::Mat& frame) = 0;
 };
