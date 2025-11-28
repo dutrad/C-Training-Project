@@ -13,17 +13,37 @@
 #include "ShowFrame.h"
 #include "SaveVideo.h"
 #include "SaveFrame.h"
+#include "SafeQueue.h"
 
-std::queue<cv::Mat> frameQueue;
-std::mutex queueMutex;
-std::atomic_bool exitFlag(false);
+SafeQueue<cv::Mat> processQueue;
+SafeQueue<cv::Mat> exportQueue;
+
+std::atomic_bool exitMainLoop(false);
+std::atomic_bool stopProcessing(false);
+std::atomic_bool stopExporting(false);
+
+void processFrames(std::vector<std::shared_ptr<IProcessFrame>> &procVec) {
+    while (!stopProcessing.load() || !processQueue.empty()) {
+        if (!processQueue.empty()) {
+            cv::Mat frame;
+            processQueue.pop(frame);
+            
+            for (auto& processor : procVec) {
+                processor->process(frame);
+            }
+            exportQueue.push(frame);
+        }
+        std::this_thread::yield();
+    }
+    stopExporting.store(true);
+    std::cout << "Processing thread exiting..." << std::endl;
+}
 
 void exportFrames(std::vector<std::shared_ptr<IExportFrame>> &exportVec) {
-    while (!exitFlag.load()) {
-        std::lock_guard<std::mutex> lock(queueMutex);
-        if (!frameQueue.empty()) {
-            cv::Mat frame = frameQueue.front();
-            frameQueue.pop();
+    while (!stopExporting.load() || !exportQueue.empty()) {
+        if (!exportQueue.empty()) {
+            cv::Mat frame;
+            exportQueue.pop(frame);
             
             bool exitRequested = false;
             for (auto& exporter : exportVec) {
@@ -31,10 +51,12 @@ void exportFrames(std::vector<std::shared_ptr<IExportFrame>> &exportVec) {
             }
 
             if (exitRequested) {
-                exitFlag.store(true);
+                exitMainLoop.store(true);
             }
         }
+        std::this_thread::yield();
     }
+    std::cout << "Exporting thread exiting..." << std::endl;
 }
 
 int main()
@@ -52,6 +74,7 @@ int main()
     std::vector<std::shared_ptr<IProcessFrame>> procVec;
     //procVec.push_back(std::make_shared<FaceDetection>());
     procVec.push_back(std::make_shared<GaussianBlur>());
+    std::thread processorThread(processFrames, std::ref(procVec));
 
     /* Create an instance of your implementation of IExportFrame */
     std::vector<std::shared_ptr<IExportFrame>> exportVec;
@@ -62,11 +85,11 @@ int main()
     exportVec.push_back(std::make_shared<SaveFrame>("output_frames"));
     //exportVec.push_back(std::make_shared<ShowFrame>());
     std::thread exporterThread(exportFrames, std::ref(exportVec));
-    exporterThread.detach();
 
     std::cout << "Start grabbing" << std::endl
         << "Press any key to terminate" << std::endl;
-    while(exitFlag.load() == false) {
+
+    while(!exitMainLoop.load()) {
         cap.read(frame);
 
         if (frame.empty()) {
@@ -74,19 +97,13 @@ int main()
             break;
         }
 
-        // Apply all processing steps
-        for (auto& processor : procVec) {
-            processor->process(frame);
-        }
-
-        std::lock_guard<std::mutex> lock(queueMutex);
-        frameQueue.push(frame);
+        processQueue.push(frame);
     }
 
-    exitFlag.store(true);
-    if (exporterThread.joinable()) {
-        exporterThread.join();
-    }
+    stopProcessing.store(true);
+    exporterThread.join();
+    processorThread.join();
+    std::cout << "Exiting main thread." << std::endl;
     
     return 0;
 }
