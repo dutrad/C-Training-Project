@@ -17,6 +17,7 @@
 
 SafeQueue<cv::Mat> processQueue;
 SafeQueue<cv::Mat> exportQueue;
+std::vector<std::shared_ptr<IExportFrame>> exportVec;
 
 std::atomic_bool exitMainLoop(false);
 std::atomic_bool stopProcessing(false);
@@ -31,7 +32,10 @@ void processFrames(std::vector<std::shared_ptr<IProcessFrame>> &procVec) {
             for (auto& processor : procVec) {
                 processor->process(frame);
             }
-            exportQueue.push(frame);
+
+            for (auto& exporter : exportVec) {
+                    exporter->push(frame);
+            }
         }
         std::this_thread::yield();
     }
@@ -77,14 +81,17 @@ int main()
     std::thread processorThread(processFrames, std::ref(procVec));
 
     /* Create an instance of your implementation of IExportFrame */
-    std::vector<std::shared_ptr<IExportFrame>> exportVec;
     auto frameSize = cv::Size((int)cap.get(cv::CAP_PROP_FRAME_WIDTH),
                               (int)cap.get(cv::CAP_PROP_FRAME_HEIGHT));
     int fps = (int)cap.get(cv::CAP_PROP_FPS);
     
     exportVec.push_back(std::make_shared<SaveFrame>("output_frames"));
+    exportVec.push_back(std::make_shared<SaveFrame>("output_frames_2"));
     //exportVec.push_back(std::make_shared<ShowFrame>());
-    std::thread exporterThread(exportFrames, std::ref(exportVec));
+
+    for (auto& exporter : exportVec) {
+        exporter->start();
+    }
 
     std::cout << "Start grabbing" << std::endl
         << "Press any key to terminate" << std::endl;
@@ -101,8 +108,9 @@ int main()
     }
 
     stopProcessing.store(true);
-    exporterThread.join();
-    processorThread.join();
+    for(auto& exporter : exportVec) {
+        exporter->stop();
+    }
     std::cout << "Exiting main thread." << std::endl;
     
     return 0;

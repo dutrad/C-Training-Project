@@ -51,10 +51,10 @@ private:
     {
         while (!m_exitFlag.load())
         {
-            if (!m_queue.empty())
+            if (!m_queue->empty())
             {
                 T item;
-                m_queue.pop(item);
+                m_queue->pop(item);
                 execute(item);
             }
             else
