@@ -43,26 +43,6 @@ void processFrames(std::vector<std::shared_ptr<IProcessFrame>> &procVec) {
     std::cout << "Processing thread exiting..." << std::endl;
 }
 
-void exportFrames(std::vector<std::shared_ptr<IExportFrame>> &exportVec) {
-    while (!stopExporting.load() || !exportQueue.empty()) {
-        if (!exportQueue.empty()) {
-            cv::Mat frame;
-            exportQueue.pop(frame);
-            
-            bool exitRequested = false;
-            for (auto& exporter : exportVec) {
-                exitRequested |= exporter->exportFrame(frame);
-            }
-
-            if (exitRequested) {
-                exitMainLoop.store(true);
-            }
-        }
-        std::this_thread::yield();
-    }
-    std::cout << "Exporting thread exiting..." << std::endl;
-}
-
 int main()
 {
     cv::Mat frame;
@@ -108,6 +88,7 @@ int main()
     }
 
     stopProcessing.store(true);
+    processorThread.join();
     for(auto& exporter : exportVec) {
         exporter->stop();
     }
