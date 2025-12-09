@@ -49,7 +49,7 @@ private:
 
     void mainLoop()
     {
-        while (!m_exitFlag.load())
+        while (!m_exitFlag.load() || !m_queue->empty())
         {
             if (!m_queue->empty())
             {
