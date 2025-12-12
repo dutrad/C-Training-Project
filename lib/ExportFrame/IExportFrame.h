@@ -8,5 +8,5 @@ class IExportFrame : public WorkerThread<cv::Mat>
 public:
     virtual ~IExportFrame() = default;
     virtual bool exportFrame(cv::Mat& frame) = 0;
-    virtual void execute(cv::Mat& item) override { exportFrame(item); };
+    virtual void execute(cv::Mat& item) override { if(exportFrame(item)) this->stop(); };
 };

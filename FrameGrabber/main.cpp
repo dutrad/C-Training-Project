@@ -21,7 +21,6 @@ std::vector<std::shared_ptr<IExportFrame>> exportVec;
 
 std::atomic_bool exitMainLoop(false);
 std::atomic_bool stopProcessing(false);
-std::atomic_bool stopExporting(false);
 
 void processFrames(std::vector<std::shared_ptr<IProcessFrame>> &procVec) {
     while (!stopProcessing.load() || !processQueue.empty()) {
@@ -39,7 +38,6 @@ void processFrames(std::vector<std::shared_ptr<IProcessFrame>> &procVec) {
         }
         std::this_thread::yield();
     }
-    stopExporting.store(true);
     std::cout << "Processing thread exiting..." << std::endl;
 }
 
@@ -65,8 +63,7 @@ int main()
                               (int)cap.get(cv::CAP_PROP_FRAME_HEIGHT));
     int fps = (int)cap.get(cv::CAP_PROP_FPS);
     
-    exportVec.push_back(std::make_shared<SaveFrame>("output_frames"));
-    exportVec.push_back(std::make_shared<SaveFrame>("output_frames_2"));
+    exportVec.push_back(std::make_shared<SaveFrame>("processed_frames"));
     //exportVec.push_back(std::make_shared<ShowFrame>());
 
     for (auto& exporter : exportVec) {
