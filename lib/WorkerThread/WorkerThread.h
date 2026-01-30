@@ -30,12 +30,20 @@ public:
         m_isFinished.store(true);
     }
 
-    void push(const T& item)
+    bool push(const T& item)
     {
+        if (m_exitFlag.load()) return false;
         if (m_queue)
         {
             m_queue->push(item);
+            return true;
         }
+        return false;
+    }
+
+    void setStopFlag()
+    {
+        m_exitFlag.store(true);
     }
 
 protected:

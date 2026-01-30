@@ -22,18 +22,24 @@ std::vector<std::shared_ptr<IExportFrame>> exportVec;
 std::atomic_bool exitMainLoop(false);
 std::atomic_bool stopProcessing(false);
 
-void processFrames(std::vector<std::shared_ptr<IProcessFrame>> &procVec) {
-    while (!stopProcessing.load() || !processQueue.empty()) {
-        if (!processQueue.empty()) {
+void processFrames(std::vector<std::shared_ptr<IProcessFrame>> &procVec)
+{
+    while (!stopProcessing.load() || !processQueue.empty())
+    {
+        if (!processQueue.empty())
+        {
             cv::Mat frame;
             processQueue.pop(frame);
-            
-            for (auto& processor : procVec) {
+
+            for (auto &processor : procVec)
+            {
                 processor->process(frame);
             }
 
-            for (auto& exporter : exportVec) {
-                    exporter->push(frame);
+            for (auto &exporter : exportVec)
+            {
+                if (!exporter->push(frame)) exitMainLoop.store(true);
+
             }
         }
         std::this_thread::yield();
@@ -66,30 +72,37 @@ int main()
     exportVec.push_back(std::make_shared<SaveFrame>("processed_frames"));
     //exportVec.push_back(std::make_shared<ShowFrame>());
 
-    for (auto& exporter : exportVec) {
+    for (auto &exporter : exportVec)
+    {
         exporter->start();
     }
 
     std::cout << "Start grabbing" << std::endl
-        << "Press any key to terminate" << std::endl;
+              << "Press any key to terminate" << std::endl;
 
-    while(!exitMainLoop.load()) {
+    while (!exitMainLoop.load())
+    {
         cap.read(frame);
 
-        if (frame.empty()) {
+        if (frame.empty())
+        {
             std::cerr << "ERROR! blank frame grabbed\n";
             break;
         }
 
         processQueue.push(frame);
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
+
+    std::cout << "Exited main loop, waiting for threads to finish..." << std::endl;
 
     stopProcessing.store(true);
     processorThread.join();
-    for(auto& exporter : exportVec) {
+    for (auto &exporter : exportVec)
+    {
         exporter->stop();
     }
     std::cout << "Exiting main thread." << std::endl;
-    
+
     return 0;
 }
