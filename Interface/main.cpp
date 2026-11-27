@@ -1,30 +1,27 @@
-#include <opencv2/core.hpp>
-#include <opencv2/videoio.hpp>
 #include <iostream>
 #include <stdio.h>
 #include <memory>
-
 #include "ShowFrame.h"
+#include "Base64Serializer.h"
+#include "QtFrameGrabber.h"
 
-int main()
+int main(int argc, char** argv)
 {
-    cv::Mat frame;
-    cv::VideoCapture cap;
-    cap.open("processed_frames/frame_%06d.jpg");
-    if (!cap.isOpened()) {
-        std::cerr << "ERROR! Unable to open camera\n";
+    QtFrameGrabber frameReader(std::make_shared<Base64Serializer>());
+    if (!frameReader.start()) {
+        std::cerr << "ERROR! Unable to read frames\n";
         return -1;
     }
 
-    std::unique_ptr<ShowFrame> showFrame = std::make_unique<ShowFrame>();
-    showFrame->start();
-    while (!showFrame->isFinished()){
-        cap.read(frame);
-        if (frame.empty()) {
-            std::cerr << "ERROR! blank frame grabbed\n";
+    std::shared_ptr<IExportFrame> exporter = std::make_shared<ShowFrame>();
+    cv::Mat frame;
+    while(true) {
+        if (!frameReader.readFrame(frame)) {
+            std::cerr << "ERROR! Unable to grab frame\n";
             break;
         }
-        showFrame->push(frame);
+
+        exporter->exportFrame(frame);
     }
 
     return 0;

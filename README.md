@@ -2,12 +2,12 @@
 
 ## Environment
 
-This project is run on a WSL environment. Clone it directly inside the Linux subsystem.
+This project runs on a WSL environment. Clone it directly inside the Linux subsystem.
 
 Install the required dependencies with the following command:
 
 ```
-sudo apt install -y cmake build-essential libopencv-dev gstreamer1.0-*
+sudo apt install -y cmake build-essential libopencv-dev libprotobuf-dev protobuf-compiler gstreamer1.0-* qtbase5-dev qt5-qmake qtdeclarative5-dev qml-module-qtquick2
 ```
 
 ## Setup Camera Stream

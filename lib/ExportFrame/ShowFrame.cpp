@@ -3,5 +3,5 @@
 bool ShowFrame::exportFrame(cv::Mat &frame)
 {
     cv::imshow("Live", frame);
-    return (cv::waitKey(5) >= 0);
+    return (cv::waitKey(5) < 0);
 }

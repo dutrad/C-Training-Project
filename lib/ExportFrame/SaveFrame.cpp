@@ -23,23 +23,16 @@ bool SaveFrame::exportFrame(cv::Mat& frame)
         std::string filename = generateFilename();
         cv::imwrite(filename, frame);
         _frameCount++;
-
-        
     } catch (const cv::Exception& e) {
         std::cerr << "OpenCV exception while saving frame: " << e.what() << std::endl;
+        return false;
     }
 
-    return false;
-}
-
-int SaveFrame::getFrameCount() const
-{
-    return _frameCount;
+    return true;
 }
 
 void SaveFrame::ensureDirectoryExists()
 {
-    // Create directory if it doesn't exist
     if (!std::filesystem::exists(_directory)) {
         if (std::filesystem::create_directories(_directory)) {
             std::cout << "Created directory: " << _directory << std::endl;
