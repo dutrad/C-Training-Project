@@ -1,28 +1,26 @@
-#include <iostream>
-#include <stdio.h>
-#include <memory>
-#include "ShowFrame.h"
-#include "Base64Serializer.h"
-#include "QtFrameGrabber.h"
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+
+#include "CameraController.h"
+#include "VideoItem.h"
 
 int main(int argc, char** argv)
 {
-    QtFrameGrabber frameReader(std::make_shared<Base64Serializer>());
-    if (!frameReader.start()) {
-        std::cerr << "ERROR! Unable to read frames\n";
+    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+    QGuiApplication app(argc, argv);
+
+    qmlRegisterType<VideoItem>("Camera", 1, 0, "VideoItem");
+
+    CameraController camera;
+
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty("camera", &camera);
+    engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+    if (engine.rootObjects().isEmpty()) {
         return -1;
     }
 
-    std::shared_ptr<IExportFrame> exporter = std::make_shared<ShowFrame>();
-    cv::Mat frame;
-    while(true) {
-        if (!frameReader.readFrame(frame)) {
-            std::cerr << "ERROR! Unable to grab frame\n";
-            break;
-        }
 
-        exporter->exportFrame(frame);
-    }
-
-    return 0;
+    return app.exec();
 }

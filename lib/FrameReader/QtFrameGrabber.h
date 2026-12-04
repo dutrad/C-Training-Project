@@ -1,6 +1,10 @@
+#pragma once
+
 #include "IFrameReader.h"
 
 #include <QTcpSocket>
+
+#include <memory>
 
 #include "ISerializer.h"
 

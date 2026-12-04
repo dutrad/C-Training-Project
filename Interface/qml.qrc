@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qtquickcontrols2.conf</file>
+        <file>qml/main.qml</file>
+        <file>qml/CameraView.qml</file>
+        <file>qml/EventLog.qml</file>
+    </qresource>
+</RCC>

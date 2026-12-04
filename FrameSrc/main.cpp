@@ -1,6 +1,7 @@
 #include <iostream>
 #include <stdio.h>
 #include <memory>
+#include <thread>
 #include <QCoreApplication>
 #include "WorkerThread.hpp"
 #include "RGB2Gray.h"
@@ -71,6 +72,7 @@ int main(int argc, char** argv)
 
         processWorker.push(frame);
         QCoreApplication::processEvents();
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
     processWorker.join();
     exportWorker.join();
