@@ -7,7 +7,7 @@ This project runs on a WSL environment. Clone it directly inside the Linux subsy
 Install the required dependencies with the following command:
 
 ```
-sudo apt install -y cmake build-essential libopencv-dev libprotobuf-dev protobuf-compiler gstreamer1.0-* qtbase5-dev qt5-qmake qtdeclarative5-dev qml-module-qtquick2
+sudo apt install -y cmake build-essential libopencv-dev libprotobuf-dev protobuf-compiler gstreamer1.0-* qtbase5-dev qt5-qmake qtdeclarative5-dev qml-module-qtquick2 qml-module-qtquick-window2 qml-module-qtquick-layouts qml-module-qtquick-controls2 qml-module-qtquick-templates2 qml-module-qtgraphicaleffects
 ```
 
 ## Setup Camera Stream
